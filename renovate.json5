@@ -4,7 +4,7 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["config:recommended"],
-  dependencyDashboard: true,
+  dependencyDashboard: { enabled: true },
   // Let releases age before proposing them.
   minimumReleaseAge: "14 days",
   customManagers: [
