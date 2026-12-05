@@ -68,7 +68,7 @@ apt_updated=0
 apt_install() {
   local missing=() pkg
   for pkg in "$@"; do
-    dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed' || missing+=("$pkg")
+    grep -q 'install ok installed' <<<"$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null)" || missing+=("$pkg")
   done
   ((${#missing[@]})) || return 0
   if ((apt_updated == 0)); then
@@ -96,7 +96,7 @@ apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-co
 
 # daemon.json depends on .env, so it's written further down.
 systemctl enable --now docker >/dev/null 2>&1
-if [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]] && ! id -nG "$SUDO_USER" | grep -qw docker; then
+if [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]] && ! grep -qw docker <<<"$(id -nG "$SUDO_USER")"; then
   usermod -aG docker "$SUDO_USER"
   log "added $SUDO_USER to the docker group (takes effect on next login)"
 fi
@@ -121,7 +121,7 @@ Mechanism=zram'; then
     reboot_reasons+=("zram-only swap")
   fi
   # After that reboot the writeback file is detached and can go.
-  if [[ -f /var/swap ]] && ! losetup -j /var/swap | grep -q . && ! grep -q '^/var/swap' /proc/swaps; then
+  if [[ -f /var/swap ]] && [[ -z "$(losetup -j /var/swap)" ]] && ! grep -q '^/var/swap' /proc/swaps; then
     rm -f /var/swap
     log "removed the unused /var/swap writeback file"
   fi
@@ -145,7 +145,7 @@ if [[ ! -d "$REPO_DIR/.git" ]]; then
   log "cloned $REPO_URL into $REPO_DIR"
 fi
 # Let non-root users read the root-owned checkout (git log, git status).
-git config --system --get-all safe.directory 2>/dev/null | grep -qxF "$REPO_DIR" ||
+grep -qxF "$REPO_DIR" <<<"$(git config --system --get-all safe.directory 2>/dev/null)" ||
   git config --system --add safe.directory "$REPO_DIR"
 
 # ---- host config (.env: HOST_NAME and secrets) ------------------------------------------
@@ -291,7 +291,7 @@ if write_file /etc/docker/daemon.json "{
 }"; then
   systemctl restart docker
   # A container's log driver is fixed when it's created.
-  if docker ps -aq --filter label=com.docker.compose.project=homelab | grep -q .; then
+  if [[ -n "$(docker ps -aq --filter label=com.docker.compose.project=homelab)" ]]; then
     recreate=1
   fi
 fi
