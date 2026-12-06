@@ -25,6 +25,10 @@ services:
       # Kernel networking, so the host and its containers reach 100.x
       # addresses directly.
       TS_USERSPACE: "false"
+      # Raspberry Pi OS filters with nftables (Docker's rules live there too)
+      # and doesn't load the legacy ip_tables module. Left to detect, the
+      # image's `iptables` (iptables-legacy) fails to create its chains.
+      TS_DEBUG_FIREWALL_MODE: nftables
       # This host's DNS is managed by bootstrap.sh, not Tailscale.
       TS_ACCEPT_DNS: "false"
       # Don't upload connection logs to Tailscale.
