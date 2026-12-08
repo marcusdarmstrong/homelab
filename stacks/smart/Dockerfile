@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 # renovate: datasource=github-releases depName=prometheus-community/smartctl_exporter
 ARG SMARTCTL_EXPORTER_VERSION=0.15.0
