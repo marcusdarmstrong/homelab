@@ -64,7 +64,7 @@ services:
       - homelab.config-hash=${CONFIG_HASH_OBSERVABILITY_LOKI:-}
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     restart: unless-stopped
     profiles: [observability]
     security_opt:
@@ -141,7 +141,7 @@ services:
   # containers on the project network reach it (no Traefik route), and only
   # with the token it shares with Grafana, which refuses to start without one.
   grafana-image-renderer:
-    image: grafana/grafana-image-renderer:v5.12.12
+    image: grafana/grafana-image-renderer:v5.12.13
     restart: unless-stopped
     profiles: [observability]
     security_opt:
